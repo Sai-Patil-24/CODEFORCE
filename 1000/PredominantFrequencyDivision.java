@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-public class PredominantFrequencyDivision {
+public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         int t = sc.nextInt();
@@ -12,35 +12,28 @@ public class PredominantFrequencyDivision {
                 a[i] = sc.nextInt();
             }
 
-            int i = 0;
-            int sum = 0;
-            boolean foundLeft = false;
-
-            while (i <= n - 3) {
-                sum += (a[i] == 1) ? 1 : -1;
-                if (sum >= 0) {
-                    foundLeft = true;
-                    break;
-                }
-                i++;
+            int[] prefMid = new int[n + 1];
+            for (int i = 0; i < n; i++) {
+                prefMid[i + 1] = prefMid[i] + (a[i] <= 2 ? 1 : -1);
             }
 
-            if (!foundLeft) {
-                System.out.println("NO");
-                continue;
+            int[] maxRight = new int[n + 1];
+            maxRight[n - 1] = prefMid[n - 1];
+            for (int i = n - 2; i >= 1; i--) {
+                maxRight[i] = Math.max(prefMid[i], maxRight[i + 1]);
             }
 
-            sum = 0;
-            boolean foundMid = false;
-            for (int j = i + 1; j <= n - 2; j++) {
-                sum += (a[j] <= 2) ? 1 : -1;
-                if (sum >= 0) {
-                    foundMid = true;
+            int leftSum = 0;
+            boolean ok = false;
+            for (int i = 0; i <= n - 3; i++) {
+                leftSum += (a[i] == 1 ? 1 : -1);
+                if (leftSum >= 0 && maxRight[i + 2] >= prefMid[i + 1]) {
+                    ok = true;
                     break;
                 }
             }
 
-            System.out.println(foundMid ? "YES" : "NO");
+            System.out.println(ok ? "YES" : "NO");
         }
     }
 }
